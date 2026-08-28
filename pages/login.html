@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
     (function(){try{var f=window.fetch;Object.defineProperty(window,'fetch',{get:function(){return f;},set:function(v){f=v;},configurable:true,enumerable:true});}catch(e){}})();
-    (function(){try{var t=localStorage.getItem('careerly-theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();
+    (function(){try{var t=localStorage.getItem('careerly-theme')||'light';if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();
   </script>
   <title>Login - Welcome Back | Careerly</title>
   <meta name="description" content="Sign in to your Careerly account to access personalized roadmaps and active AI counseling consultations.">

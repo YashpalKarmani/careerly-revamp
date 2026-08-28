@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
     (function(){try{var f=window.fetch;Object.defineProperty(window,'fetch',{get:function(){return f;},set:function(v){f=v;},configurable:true,enumerable:true});}catch(e){}})();
-    (function(){try{var t=localStorage.getItem('careerly-theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();
+    (function(){try{var t=localStorage.getItem('careerly-theme')||'light';if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();
   </script>
   <title>AI Counseling Workspace - Live Consultation | Careerly</title>
   <meta name="description" content="Engage in deep, context-aware career guidance with Careerly AI. Live trajectory mapping, salary forecasting, and competency analysis.">
@@ -232,7 +232,7 @@
       <!-- Chat Input Form -->
       <div class="p-4 bg-white border-t border-gray-100">
         <form id="counseling-chat-form" class="space-y-2">
-          <div class="relative flex items-center bg-gray-50 border border-gray-200 rounded-2xl focus-within:ring-2 focus-within:ring-black focus-within:bg-white transition-all px-4 py-2">
+          <div class="relative flex items-end bg-gray-50 border border-gray-200 rounded-2xl focus-within:ring-2 focus-within:ring-black focus-within:bg-white transition-all px-4 py-2">
             <textarea
               id="counseling-input"
               rows="1"
@@ -240,7 +240,14 @@
               class="w-full bg-transparent text-xs sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-hidden resize-none py-1.5 max-h-32"
             ></textarea>
             
-            <div class="flex items-center gap-1.5 shrink-0 pl-2">
+            <div class="flex items-center gap-1.5 shrink-0 pl-2 pb-0.5">
+              <button 
+                type="button" 
+                class="w-9 h-9 rounded-xl text-gray-500 bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-xs"
+                aria-label="Voice input"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+              </button>
               <button 
                 type="submit" 
                 class="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center hover:bg-slate-800 transition-colors shadow-xs"

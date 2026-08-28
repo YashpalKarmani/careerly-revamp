@@ -38,6 +38,7 @@ function bootstrap() {
   initScrollReveal();
   initStatCounters();
   initMicroInteractions();
+  initChatInputs();
 }
 
 if (document.readyState === 'loading') {
@@ -53,9 +54,6 @@ function getSavedTheme() {
   try {
     const saved = localStorage.getItem('careerly-theme');
     if (saved === 'dark' || saved === 'light') return saved;
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
   } catch (e) {}
   return 'light';
 }
@@ -1145,6 +1143,18 @@ function initMicroInteractions() {
   const cards = document.querySelectorAll('.card-soft, .card-dark');
   cards.forEach(card => {
     card.classList.add('card-interactive');
+  });
+}
+
+
+function initChatInputs() {
+  const textareas = document.querySelectorAll('textarea#home-ai-chat-input, textarea#counseling-input');
+  textareas.forEach(ta => {
+    ta.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = this.scrollHeight + 'px';
+      if(this.value === '') this.style.height = 'auto';
+    });
   });
 }
 
