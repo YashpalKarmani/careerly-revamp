@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function(){try{var f=window.fetch;Object.defineProperty(window,'fetch',{get:function(){return f;},set:function(v){f=v;},configurable:true,enumerable:true});}catch(e){}})();
+    (function(){try{var t=localStorage.getItem('careerly-theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();
+  </script>
+  <title>Account Settings &amp; Profile - Careerly</title>
+  <meta name="description" content="Manage your personal information, AI counselor preferences, connected credentials, and trajectory progress.">
+  <link rel="icon" type="image/svg+xml" href="../assets/careerly-icon.svg">
+  <link rel="apple-touch-icon" href="../assets/logo.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/script.js" defer></script>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-[#FBFBFB] text-slate-900 selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Header -->
+  <header id="main-header" class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100/80 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <a href="../index.html" id="brand-logo" class="flex items-center gap-3 group" aria-label="Careerly Home">
+        <img src="../assets/careerly-icon.svg" alt="Careerly Logo" class="w-9 h-9 object-contain group-hover:scale-105 transition-transform duration-200" referrerPolicy="no-referrer">
+        <span class="font-serif-heading text-2xl font-bold tracking-tight text-slate-950">Careerly</span>
+      </a>
+
+      <nav id="desktop-nav" class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+        <a href="../index.html" class="hover:text-black transition-colors">Home</a>
+        <a href="./about.html" class="hover:text-black transition-colors">About Us</a>
+        <a href="./services.html" class="hover:text-black transition-colors">Services</a>
+        <a href="./how-it-works.html" class="hover:text-black transition-colors">How It Works</a>
+        <a href="./resources.html" class="hover:text-black transition-colors">Resources</a>
+        <a href="./counseling.html" class="text-indigo-600 font-semibold transition-colors">AI Workspace ✦</a>
+      </nav>
+
+      <div class="flex items-center gap-3.5">
+        <!-- Theme Toggle Button -->
+        <button type="button" data-theme-toggle class="theme-toggle-btn" aria-label="Toggle theme" title="Toggle dark / light mode">
+          <svg class="w-4 h-4 theme-icon-sun hidden text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-4 h-4 theme-icon-moon block text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <a href="./counseling.html" class="hidden sm:inline-flex px-4 py-2 rounded-full bg-slate-100 text-xs font-semibold text-gray-800 hover:bg-slate-200 transition-colors">
+          Active Consultation (1)
+        </a>
+        <a href="./profile.html" title="Elena Rodriguez - Profile" class="relative block rounded-full ring-2 ring-black transition-all">
+          <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&h=120&q=80" alt="Elena Rodriguez" class="w-9 h-9 rounded-full object-cover shadow-xs">
+        </a>
+        <!-- Mobile Toggle -->
+        <button type="button" data-mobile-menu-toggle class="md:hidden p-2.5 rounded-xl text-gray-700 hover:text-black hover:bg-gray-100 transition-colors focus:outline-hidden" aria-label="Toggle navigation menu">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Mobile Slide-out Menu Drawer -->
+  <div id="mobile-nav-drawer" data-mobile-menu class="hidden fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex flex-col justify-end" aria-hidden="true">
+    <div class="fixed inset-0" data-mobile-menu-close></div>
+    <div class="mobile-drawer-sheet relative bg-white rounded-t-3xl p-6 shadow-2xl flex flex-col gap-4 max-h-[88vh] overflow-y-auto w-full z-10">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+        <div class="flex items-center gap-2.5">
+          <img src="../assets/careerly-icon.svg" alt="Careerly Logo" class="w-8 h-8 object-contain" referrerPolicy="no-referrer">
+          <span class="font-serif-heading font-bold text-xl text-slate-950">Careerly</span>
+        </div>
+        <button type="button" data-mobile-menu-close class="p-2 rounded-full text-gray-500 hover:text-black hover:bg-gray-100 transition-colors" aria-label="Close menu">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <nav class="flex flex-col gap-1 text-base font-medium text-gray-700">
+        <a href="../index.html" class="px-3 py-2.5 rounded-xl hover:bg-gray-100 transition-colors">Home</a>
+        <a href="./about.html" class="px-3 py-2.5 rounded-xl hover:bg-gray-100 transition-colors">About Us</a>
+        <a href="./services.html" class="px-3 py-2.5 rounded-xl hover:bg-gray-100 transition-colors">Services</a>
+        <a href="./how-it-works.html" class="px-3 py-2.5 rounded-xl hover:bg-gray-100 transition-colors">How It Works</a>
+        <a href="./resources.html" class="px-3 py-2.5 rounded-xl hover:bg-gray-100 transition-colors">Resources</a>
+        <a href="./contact.html" class="px-3 py-2.5 rounded-xl hover:bg-gray-100 transition-colors">Contact</a>
+        <a href="./counseling.html" class="px-3 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 font-semibold transition-colors flex items-center justify-between">
+          <span>AI Counseling Workspace</span>
+          <span>✦</span>
+        </a>
+        <a href="./profile.html" class="px-3 py-2.5 rounded-xl hover:bg-gray-100 font-semibold text-black transition-colors">Account Settings</a>
+      </nav>
+
+      <!-- Theme Selection inside Drawer -->
+      <div class="px-3 py-2.5 flex items-center justify-between rounded-2xl bg-gray-50 border border-gray-100">
+        <span class="text-xs font-semibold text-gray-600">Theme Mode</span>
+        <button type="button" data-theme-toggle class="theme-toggle-btn" aria-label="Toggle theme">
+          <svg class="w-4 h-4 theme-icon-sun hidden text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-4 h-4 theme-icon-moon block text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="pt-2 border-t border-gray-100 flex flex-col gap-2.5">
+        <a href="./login.html" class="w-full py-3 text-center rounded-full border border-gray-200 font-semibold text-sm text-gray-800 hover:bg-gray-50 transition-colors">Login</a>
+        <a href="./signup.html" class="w-full py-3 text-center rounded-full bg-black text-white font-semibold text-sm hover:bg-gray-800 transition-colors shadow-xs">Get Started</a>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content" class="flex-1 py-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      
+      <!-- Page Title & Tabs -->
+      <div class="space-y-4">
+        <div>
+          <h1 class="font-serif-heading text-3xl sm:text-4xl font-bold text-slate-950">Account Settings</h1>
+          <p class="text-xs sm:text-sm text-gray-500 mt-1">Manage your personal profile, institutional affiliations, and AI roadmap preferences.</p>
+        </div>
+
+        <!-- Horizontal Nav Tabs (Stitch Screen 1 & 2) -->
+        <div class="flex items-center gap-2 border-b border-gray-200 pb-3 overflow-x-auto text-xs sm:text-sm font-medium text-gray-600">
+          <button class="px-4 py-2 rounded-full bg-black text-white font-semibold shrink-0">Profile</button>
+          <button class="px-4 py-2 rounded-full hover:bg-gray-100 text-gray-700 transition-colors shrink-0">AI Preferences</button>
+          <button class="px-4 py-2 rounded-full hover:bg-gray-100 text-gray-700 transition-colors shrink-0">Career Trajectory</button>
+          <button class="px-4 py-2 rounded-full hover:bg-gray-100 text-gray-700 transition-colors shrink-0">Security &amp; 2FA</button>
+          <button class="px-4 py-2 rounded-full hover:bg-gray-100 text-gray-700 transition-colors shrink-0">Billing &amp; Tier</button>
+        </div>
+      </div>
+
+      <!-- Avatar & Hero Info Card (Screen 1 & 2) -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm flex flex-col sm:flex-row items-center gap-6 justify-between">
+        <div class="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
+          <div class="relative group">
+            <img 
+              id="profile-avatar-img"
+              src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&h=300&q=80" 
+              alt="Elena Rodriguez" 
+              class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl object-cover ring-4 ring-indigo-50 shadow-md"
+            >
+            <input type="file" id="profile-avatar-input" accept="image/*" class="hidden">
+            <button 
+              type="button" 
+              onclick="document.getElementById('profile-avatar-input').click()"
+              class="absolute -bottom-2 -right-2 p-2 rounded-full bg-black text-white text-xs hover:bg-gray-800 shadow-md"
+              title="Upload new avatar"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-center sm:justify-start gap-2">
+              <h2 class="font-serif-heading text-xl sm:text-2xl font-bold text-slate-950">Elena Rodriguez</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[11px] font-bold border border-teal-200">Verified Scholar</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-600">Computer Science &amp; HCI @ Stanford University</p>
+            <div class="text-[11px] text-gray-400">Member since September 2023 · Pro Academic Plan</div>
+          </div>
+        </div>
+
+        <div class="flex sm:flex-col gap-2 w-full sm:w-auto">
+          <a href="./counseling.html" class="flex-1 sm:flex-initial text-center px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-gray-800 transition-colors shadow-xs">
+            Open AI Workspace
+          </a>
+          <button type="button" onclick="document.getElementById('profile-avatar-input').click()" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-full border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
+            Change Photo
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings Form -->
+      <form id="profile-settings-form" class="space-y-8">
+        
+        <!-- SECTION 1: PERSONAL INFORMATION -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+          <div class="border-b border-gray-100 pb-4">
+            <h2 class="font-serif-heading text-xl font-bold text-slate-950">Personal Information</h2>
+            <p class="text-xs text-gray-500">Update your official contact details and institutional identity.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="space-y-1.5">
+              <label for="profile-first-name" class="block text-xs font-semibold text-gray-700">First Name</label>
+              <input 
+                type="text" 
+                id="profile-first-name" 
+                value="Elena" 
+                class="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-hidden focus:ring-2 focus:ring-black focus:bg-white transition-all"
+              >
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="profile-last-name" class="block text-xs font-semibold text-gray-700">Last Name</label>
+              <input 
+                type="text" 
+                id="profile-last-name" 
+                value="Rodriguez" 
+                class="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-hidden focus:ring-2 focus:ring-black focus:bg-white transition-all"
+              >
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="profile-email" class="block text-xs font-semibold text-gray-700">Email Address</label>
+              <input 
+                type="email" 
+                id="profile-email" 
+                value="elena.rodriguez@stanford.edu" 
+                class="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-hidden focus:ring-2 focus:ring-black focus:bg-white transition-all"
+              >
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="profile-degree" class="block text-xs font-semibold text-gray-700">Degree &amp; Specialization</label>
+              <input 
+                type="text" 
+                id="profile-degree" 
+                value="Master's Candidate in HCI" 
+                class="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-hidden focus:ring-2 focus:ring-black focus:bg-white transition-all"
+              >
+            </div>
+
+            <div class="space-y-1.5 sm:col-span-2">
+              <label for="profile-focus" class="block text-xs font-semibold text-gray-700">Primary Career Ambition</label>
+              <input 
+                type="text" 
+                id="profile-focus" 
+                value="AI Product Management &amp; Human-AI Interaction Research" 
+                class="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-900 focus:outline-hidden focus:ring-2 focus:ring-black focus:bg-white transition-all"
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: CAREER TRAJECTORY METRICS -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+          <div class="border-b border-gray-100 pb-4 flex items-center justify-between">
+            <div>
+              <h2 class="font-serif-heading text-xl font-bold text-slate-950">Active Career Trajectory</h2>
+              <p class="text-xs text-gray-500">Live synchronization with your AI Counselor session state.</p>
+            </div>
+            <span class="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full font-bold text-xs">96% Target Fit</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-4 rounded-2xl bg-gray-50 border border-gray-100">
+              <div class="text-xs text-gray-500">Recommended Role</div>
+              <div class="font-serif-heading text-lg font-bold text-slate-950 mt-1">Creative Technologist</div>
+              <div class="text-[11px] text-teal-600 font-semibold mt-1">Tier-1 Market Demand: High</div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-gray-50 border border-gray-100">
+              <div class="text-xs text-gray-500">Milestone Progress</div>
+              <div class="font-serif-heading text-lg font-bold text-slate-950 mt-1">3 of 5 Completed</div>
+              <div class="w-full bg-gray-200 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div class="bg-indigo-600 h-full w-[60%]"></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-gray-50 border border-gray-100">
+              <div class="text-xs text-gray-500">Next Recommended Action</div>
+              <div class="font-serif-heading text-lg font-bold text-slate-950 mt-1">Mock Technical Screen</div>
+              <a href="./counseling.html" class="text-[11px] text-indigo-600 font-semibold mt-1 inline-block hover:underline">Launch with AI Mentor &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: SECURITY & 2FA -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+          <div class="border-b border-gray-100 pb-4">
+            <h2 class="font-serif-heading text-xl font-bold text-slate-950">Security &amp; Verification</h2>
+            <p class="text-xs text-gray-500">Manage account access, two-factor authentication, and connected providers.</p>
+          </div>
+
+          <div class="space-y-4">
+            <!-- 2FA Toggle -->
+            <div class="flex items-center justify-between p-4 rounded-2xl bg-gray-50 border border-gray-100">
+              <div class="space-y-0.5">
+                <div class="text-sm font-semibold text-slate-900">Two-Factor Authentication (2FA)</div>
+                <div class="text-xs text-gray-500">Add an extra layer of security with an authenticator app.</div>
+              </div>
+              <button 
+                type="button" 
+                id="toggle-2fa-btn" 
+                class="px-4 py-2 rounded-full border border-teal-300 bg-teal-50 text-teal-700 text-xs font-semibold hover:bg-teal-100 transition-colors"
+              >
+                Enabled
+              </button>
+            </div>
+
+            <!-- Connected Accounts -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl border border-gray-200 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center font-bold text-xs">G</div>
+                  <div>
+                    <div class="text-xs font-semibold text-slate-900">Google Workspace</div>
+                    <div class="text-[11px] text-gray-500">Connected (@stanford.edu)</div>
+                  </div>
+                </div>
+                <span class="text-xs font-semibold text-teal-600">Active</span>
+              </div>
+
+              <div class="p-4 rounded-2xl border border-gray-200 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-black text-white flex items-center justify-center font-bold text-xs">GH</div>
+                  <div>
+                    <div class="text-xs font-semibold text-slate-900">GitHub Profile</div>
+                    <div class="text-[11px] text-gray-500">Connected (@elenarodriguez)</div>
+                  </div>
+                </div>
+                <span class="text-xs font-semibold text-teal-600">Active</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- FORM ACTIONS BAR -->
+        <div class="flex items-center justify-end gap-3 pt-4">
+          <a href="../index.html" class="px-6 py-3 rounded-full border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
+            Cancel
+          </a>
+          <button 
+            type="submit" 
+            class="px-8 py-3 rounded-full bg-black text-white text-xs font-semibold hover:bg-slate-800 transition-all shadow-md"
+          >
+            Save Changes
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer id="site-footer" class="bg-[#F8F9FA] border-t border-gray-200/80 pt-16 pb-12 text-sm text-gray-600">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-gray-200">
+        
+        <!-- Footer Column 1: Brand & Tagline -->
+        <div class="md:col-span-4 space-y-4">
+          <a href="../index.html" class="flex items-center gap-2.5 group">
+            <img src="../assets/careerly-icon.svg" alt="Careerly Logo" class="w-7 h-7 object-contain group-hover:scale-105 transition-transform" referrerPolicy="no-referrer">
+            <span class="font-serif-heading text-xl font-bold text-slate-950">Careerly</span>
+          </a>
+          <p class="text-sm text-gray-500 leading-relaxed max-w-sm">
+            Merging traditional academic prestige with cutting-edge AI precision to accelerate professional growth.
+          </p>
+        </div>
+
+        <!-- Footer Column 2: Explore -->
+        <div class="md:col-span-2 space-y-3">
+          <div class="text-xs font-bold text-slate-900 tracking-wider uppercase">Explore</div>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="../pages/services.html" class="hover:text-black transition-colors">Features</a></li>
+            <li><a href="../pages/counseling.html" class="hover:text-black transition-colors">Mentorship</a></li>
+            <li><a href="../pages/how-it-works.html" class="hover:text-black transition-colors">Pricing</a></li>
+            <li><a href="../pages/resources.html" class="hover:text-black transition-colors">Career Paths</a></li>
+          </ul>
+        </div>
+
+        <!-- Footer Column 3: Support -->
+        <div class="md:col-span-2 space-y-3">
+          <div class="text-xs font-bold text-slate-900 tracking-wider uppercase">Support</div>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="../pages/contact.html" class="hover:text-black transition-colors">Help Center</a></li>
+            <li><a href="../pages/contact.html" class="hover:text-black transition-colors">Privacy Policy</a></li>
+            <li><a href="../pages/contact.html" class="hover:text-black transition-colors">Terms of Service</a></li>
+            <li><a href="../pages/contact.html" class="hover:text-black transition-colors">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <!-- Footer Column 4: Connect / Socials -->
+        <div class="md:col-span-4 space-y-4">
+          <div class="text-xs font-bold text-slate-900 tracking-wider uppercase">Connect</div>
+          <div class="flex items-center gap-3 text-gray-600">
+            <!-- Globe -->
+            <a href="https://careerly.ai" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:text-black hover:border-gray-400 transition-colors" aria-label="Website">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+            </a>
+            <!-- Share / Network -->
+            <a href="../pages/resources.html" class="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:text-black hover:border-gray-400 transition-colors" aria-label="Share">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            </a>
+            <!-- Mail -->
+            <a href="mailto:hello@careerly.com" class="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:text-black hover:border-gray-400 transition-colors" aria-label="Email">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </a>
+            <!-- Link -->
+            <a href="../pages/profile.html" class="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:text-black hover:border-gray-400 transition-colors" aria-label="Profile link">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+            </a>
+          </div>
+          <div class="text-xs text-gray-500 pt-2">
+            &copy; 2024 Careerly AI. All rights reserved.
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
+        <div>Empowering modern students and professionals globally.</div>
+        <div class="flex gap-6">
+          <a href="../pages/contact.html" class="hover:text-gray-600">Privacy Policy</a>
+          <a href="../pages/contact.html" class="hover:text-gray-600">Terms of Service</a>
+          <a href="../pages/contact.html" class="hover:text-gray-600">Security</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+</body>
+</html>

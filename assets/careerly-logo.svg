@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 130" fill="none" class="w-full h-full">
+  <defs>
+    <!-- Outer Ribbon Gradient (Cobalt Blue to Purple) -->
+    <linearGradient id="fullRibbonMain" x1="15%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="25%" stop-color="#0072FE"/>
+      <stop offset="65%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E40AF"/>
+    </linearGradient>
+
+    <!-- Lower Fold Gradient (Purple/Magenta) -->
+    <linearGradient id="fullRibbonLower" x1="0%" y1="80%" x2="100%" y2="20%">
+      <stop offset="0%" stop-color="#F472B6"/>
+      <stop offset="30%" stop-color="#C084FC"/>
+      <stop offset="70%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+
+    <!-- Book Gradient -->
+    <linearGradient id="fullBookPageGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F0FF"/>
+      <stop offset="50%" stop-color="#0088FF"/>
+      <stop offset="100%" stop-color="#0066EE"/>
+    </linearGradient>
+
+    <!-- Stylized Chevron 'A' Gradient -->
+    <linearGradient id="letterAGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00B2FE"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- LOGO EMBLEM (Left) with BOOK IN THE CENTER -->
+  <g transform="translate(12, 10) scale(0.55)">
+    <!-- Back Magenta Curl -->
+    <path d="M 85 68 C 65 72 50 90 52 114 C 54 135 72 152 98 152 C 118 152 135 142 145 130 C 132 138 116 138 100 134 C 75 128 62 108 72 86 C 75 79 79 73 85 68 Z" fill="url(#fullRibbonLower)" opacity="0.95"/>
+
+    <!-- Main Outer 3D Curve of C -->
+    <path d="M 148 48 C 118 20 62 26 38 64 C 16 98 28 142 66 164 C 102 184 146 166 162 136 C 166 128 160 120 150 122 C 138 125 120 138 98 136 C 68 134 50 108 58 78 C 66 48 98 42 128 52 C 142 57 155 52 156 42 C 157 36 154 42 148 48 Z" fill="url(#fullRibbonMain)"/>
+
+    <!-- Upper Fold -->
+    <path d="M 148 48 C 124 28 82 32 60 58 C 42 80 44 110 58 130 C 50 112 50 88 66 70 C 84 50 118 46 142 56 C 148 58 152 54 148 48 Z" fill="#0284C7" opacity="0.75"/>
+
+    <!-- Bottom Front Fold Swirl -->
+    <path d="M 72 148 C 94 164 128 162 154 140 C 162 133 160 122 148 124 C 132 127 114 126 96 118 C 76 109 68 94 70 82 C 60 98 60 128 72 148 Z" fill="url(#fullRibbonLower)"/>
+
+    <!-- OPEN BOOK IN CENTER OF C -->
+    <g transform="translate(18, 14)">
+      <!-- Outer Book Frame -->
+      <path d="M 64 68 C 64 65 67 63 70 63 L 82 64 C 86 64.5 90 66 92 68 C 94 66 98 64.5 102 64 L 114 63 C 117 63 120 65 120 68 L 120 102 C 120 105 117 107 114 107 L 102 106 C 98 105.5 94 108 92 110 C 90 108 86 105.5 82 106 L 70 107 C 67 107 64 105 64 102 Z" fill="#001845" stroke="#38BDF8" stroke-width="2.5" stroke-linejoin="round"/>
+
+      <!-- Left Page -->
+      <path d="M 67 67 L 81 68 C 85 68.5 89 70 91 72 L 91 107 C 89 105 85 104 81 103.5 L 67 103 C 66 103 65 102 65 101 L 65 69 C 65 68 66 67 67 67 Z" fill="url(#fullBookPageGrad)"/>
+      
+      <!-- Right Page -->
+      <path d="M 117 67 L 103 68 C 99 68.5 95 70 93 72 L 93 107 C 95 105 99 104 103 103.5 L 117 103 C 118 103 119 102 119 101 L 119 69 C 119 68 118 67 117 67 Z" fill="url(#fullBookPageGrad)"/>
+
+      <!-- Spine Divider Line -->
+      <line x1="92" y1="70" x2="92" y2="108" stroke="#001133" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- WORDMARK: CAREERLY -->
+  <!-- C -->
+  <path d="M 148 76 C 137 76 128 69 128 58 C 128 47 137 40 148 40 C 156 40 162 44 165 50 L 156 55 C 154 51 152 49 148 49 C 142 49 137 53 137 58 C 137 63 142 67 148 67 C 152 67 155 65 157 61 L 166 66 C 162 72 156 76 148 76 Z" fill="#0B132B"/>
+
+  <!-- A (Gradient stylized chevron) -->
+  <path d="M 183 40 L 194 67 L 205 40 L 216 40 L 199 76 L 189 76 L 172 40 Z" transform="rotate(180 194 58)" fill="url(#letterAGrad)"/>
+
+  <!-- R -->
+  <path d="M 218 40 L 233 40 C 240 40 245 44 245 50 C 245 54 242 57 238 59 L 246 76 L 236 76 L 229 60 L 227 60 L 227 76 L 218 76 Z M 227 52 L 233 52 C 236 52 238 51 238 48 C 238 45 236 44 233 44 L 227 44 Z" fill="#0B132B"/>
+
+  <!-- E -->
+  <path d="M 254 40 L 274 40 L 274 48 L 263 48 L 263 54 L 272 54 L 272 61 L 263 61 L 263 68 L 274 68 L 274 76 L 254 76 Z" fill="#0B132B"/>
+
+  <!-- E -->
+  <path d="M 283 40 L 303 40 L 303 48 L 292 48 L 292 54 L 301 54 L 301 61 L 292 61 L 292 68 L 303 68 L 303 76 L 283 76 Z" fill="#0B132B"/>
+
+  <!-- R -->
+  <path d="M 312 40 L 327 40 C 334 40 339 44 339 50 C 339 54 336 57 332 59 L 340 76 L 330 76 L 323 60 L 321 60 L 321 76 L 312 76 Z M 321 52 L 327 52 C 330 52 332 51 332 48 C 332 45 330 44 327 44 L 321 44 Z" fill="#0B132B"/>
+
+  <!-- L -->
+  <path d="M 349 40 L 358 40 L 358 68 L 369 68 L 369 76 L 349 76 Z" fill="#0B132B"/>
+
+  <!-- Y -->
+  <path d="M 376 40 L 386 56 L 396 40 L 406 40 L 391 62 L 391 76 L 382 76 L 382 62 L 366 40 Z" fill="#0B132B"/>
+</svg>

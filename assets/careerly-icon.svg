@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" class="w-full h-full">
+  <defs>
+    <!-- Outer Ribbon Gradient (Cobalt Blue to Deep Sapphire) -->
+    <linearGradient id="ribbonMainGrad" x1="10%" y1="10%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="25%" stop-color="#0080FF"/>
+      <stop offset="65%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+
+    <!-- Top Cap Highlight -->
+    <linearGradient id="topCapGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+
+    <!-- Inner Purple/Pink Swirl Fold -->
+    <linearGradient id="innerPurpleGrad" x1="0%" y1="80%" x2="100%" y2="20%">
+      <stop offset="0%" stop-color="#F472B6"/>
+      <stop offset="35%" stop-color="#C084FC"/>
+      <stop offset="70%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+
+    <!-- Bottom Swirl Tip -->
+    <linearGradient id="bottomTipGrad" x1="10%" y1="90%" x2="90%" y2="10%">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="50%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#00E5FF"/>
+    </linearGradient>
+
+    <!-- Book Gradient -->
+    <linearGradient id="bookPageGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F0FF"/>
+      <stop offset="50%" stop-color="#0088FF"/>
+      <stop offset="100%" stop-color="#0066EE"/>
+    </linearGradient>
+
+    <!-- Book Frame Gradient -->
+    <linearGradient id="bookFrameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+
+    <!-- Drop Glow Filter for Book -->
+    <filter id="bookGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#00C8FF" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- BACKGROUND EMBLEM SHAPE (Smooth Stylized 3D C Ribbon) -->
+  <g transform="translate(0, 0)">
+    <!-- Back Magenta/Purple Wave -->
+    <path d="M 94 72 C 72 76 56 96 58 122 C 60 145 80 164 108 164 C 130 164 148 153 158 140 C 144 149 126 149 110 144 C 83 137 68 116 78 92 C 82 84 87 77 94 72 Z" fill="url(#innerPurpleGrad)" opacity="0.95"/>
+
+    <!-- Main Outer 3D Curve of C -->
+    <path d="M 160 52 C 127 22 66 28 40 70 C 15 107 28 155 70 178 C 110 200 158 180 176 148 C 180 139 174 130 163 132 C 150 135 130 149 106 147 C 73 145 53 116 62 84 C 71 52 106 45 138 56 C 153 62 168 56 169 45 C 170 39 167 45 160 52 Z" fill="url(#ribbonMainGrad)"/>
+
+    <!-- Upper Top Arch Highlight -->
+    <path d="M 160 52 C 134 30 88 34 64 62 C 44 86 46 119 62 140 C 53 121 53 95 70 76 C 90 54 127 50 153 60 C 160 62 164 58 160 52 Z" fill="url(#topCapGrad)" opacity="0.85"/>
+
+    <!-- Bottom Front Fold Swirl -->
+    <path d="M 78 160 C 102 178 139 175 168 151 C 176 144 174 132 161 134 C 143 137 124 136 104 127 C 82 117 74 101 76 88 C 65 105 65 138 78 160 Z" fill="url(#bottomTipGrad)"/>
+    
+    <!-- Smooth Lower Loop Highlight -->
+    <path d="M 98 126 C 118 134 140 135 158 132 C 166 131 170 138 164 144 C 142 164 112 166 90 152 C 78 134 78 114 86 100 C 85 110 90 121 98 126 Z" fill="url(#innerPurpleGrad)" opacity="0.6"/>
+
+    <!-- CENTER OPEN BOOK ICON (Precisely matching the Careerly Book Logo) -->
+    <g filter="url(#bookGlow)" transform="translate(18, 14)">
+      <!-- Outer Book Spine / Frame -->
+      <path d="M 64 68 C 64 65 67 63 70 63 L 82 64 C 86 64.5 90 66 92 68 C 94 66 98 64.5 102 64 L 114 63 C 117 63 120 65 120 68 L 120 102 C 120 105 117 107 114 107 L 102 106 C 98 105.5 94 108 92 110 C 90 108 86 105.5 82 106 L 70 107 C 67 107 64 105 64 102 Z" fill="#001845" stroke="url(#bookFrameGrad)" stroke-width="2.5" stroke-linejoin="round"/>
+
+      <!-- Left Page (Filled with Cyan/Blue gradient) -->
+      <path d="M 67 67 L 81 68 C 85 68.5 89 70 91 72 L 91 107 C 89 105 85 104 81 103.5 L 67 103 C 66 103 65 102 65 101 L 65 69 C 65 68 66 67 67 67 Z" fill="url(#bookPageGrad)"/>
+      
+      <!-- Right Page (Filled with Cyan/Blue gradient) -->
+      <path d="M 117 67 L 103 68 C 99 68.5 95 70 93 72 L 93 107 C 95 105 99 104 103 103.5 L 117 103 C 118 103 119 102 119 101 L 119 69 C 119 68 118 67 117 67 Z" fill="url(#bookPageGrad)"/>
+
+      <!-- Center Spine Divider Line -->
+      <line x1="92" y1="70" x2="92" y2="108" stroke="#001133" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- Left Page Subtle Line Accents -->
+      <path d="M 70 75 L 86 76" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+      <path d="M 70 82 L 86 83" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+      <path d="M 70 89 L 83 90" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+
+      <!-- Right Page Subtle Line Accents -->
+      <path d="M 98 76 L 114 75" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+      <path d="M 98 83 L 114 82" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+      <path d="M 101 90 L 114 89" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+    </g>
+  </g>
+</svg>
