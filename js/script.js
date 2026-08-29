@@ -32,6 +32,7 @@ function bootstrap() {
   initContactForm();
   initAuthForms();
   initProfileSettings();
+  initForgotPasswordPage();
   initCounselingWorkspace();
   initModals();
   initNewsletterForms();
@@ -944,6 +945,150 @@ function initAuthForms() {
       }, 500);
     });
   });
+}
+
+
+/* ==========================================================================
+   Forgot Password & Password Reset Handler
+   ========================================================================== */
+function initForgotPasswordPage() {
+  const requestView = document.getElementById('forgot-password-request-view');
+  const updateView = document.getElementById('forgot-password-update-view');
+  const forgotForm = document.getElementById('auth-forgot-password-form');
+  const updateForm = document.getElementById('auth-update-password-form');
+
+  if (!requestView && !updateView && !forgotForm && !updateForm) return;
+
+  // Check if user landed on this page via a recovery link (type=recovery or access_token present in hash)
+  const hash = window.location.hash || '';
+  const searchParams = new URLSearchParams(window.location.search);
+  const isRecoveryMode = hash.includes('type=recovery') || hash.includes('access_token=') || searchParams.get('type') === 'recovery';
+
+  if (isRecoveryMode) {
+    if (requestView) requestView.classList.add('hidden');
+    if (updateView) updateView.classList.remove('hidden');
+  }
+
+  // Handle password recovery link request
+  if (forgotForm) {
+    forgotForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const emailInput = document.getElementById('forgot-email');
+      const submitBtn = document.getElementById('forgot-submit-btn');
+      const email = emailInput ? emailInput.value.trim() : '';
+
+      if (!email) {
+        showToast('Please enter your email address.', 'error');
+        return;
+      }
+
+      const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>Sending link...</span>';
+      }
+
+      try {
+        if (typeof window.authService !== 'undefined' && typeof window.authService.sendPasswordResetEmail === 'function') {
+          const { error } = await window.authService.sendPasswordResetEmail(email);
+          if (error) {
+            showToast(error.message, 'error');
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalBtnText;
+            }
+            return;
+          }
+        } else if (supabaseClient) {
+          const redirectUrl = `${window.location.origin}/pages/forgot-password.html`;
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: redirectUrl
+          });
+          if (error) {
+            showToast(error.message, 'error');
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalBtnText;
+            }
+            return;
+          }
+        }
+
+        showToast('Password reset link sent! Please check your email inbox.', 'success');
+        if (emailInput) emailInput.value = '';
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<span>Link Sent ✓</span>';
+          setTimeout(() => {
+            submitBtn.innerHTML = originalBtnText;
+          }, 4000);
+        }
+      } catch (err) {
+        console.error('Password reset request error:', err);
+        showToast('Failed to send reset link. Please try again.', 'error');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnText;
+        }
+      }
+    });
+  }
+
+  // Handle updating password in recovery session
+  if (updateForm) {
+    updateForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newPassword = document.getElementById('new-password')?.value || '';
+      const confirmPassword = document.getElementById('confirm-new-password')?.value || '';
+      const submitBtn = document.getElementById('update-password-submit-btn');
+
+      if (!newPassword || newPassword.length < 6) {
+        showToast('Password must be at least 6 characters.', 'error');
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        showToast('Passwords do not match. Please re-enter.', 'error');
+        return;
+      }
+
+      const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>Updating password...</span>';
+      }
+
+      try {
+        let updateResult = null;
+        if (typeof window.authService !== 'undefined' && typeof window.authService.updateUserPassword === 'function') {
+          updateResult = await window.authService.updateUserPassword(newPassword);
+        } else if (supabaseClient) {
+          updateResult = await supabaseClient.auth.updateUser({ password: newPassword });
+        }
+
+        if (updateResult?.error) {
+          showToast(updateResult.error.message, 'error');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+          }
+          return;
+        }
+
+        showToast('Password updated successfully! Redirecting to login...', 'success');
+        setTimeout(() => {
+          window.location.href = '/pages/login.html';
+        }, 1200);
+      } catch (err) {
+        console.error('Password update error:', err);
+        showToast('Failed to update password. Session may have expired.', 'error');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnText;
+        }
+      }
+    });
+  }
 }
 
 /* ==========================================================================

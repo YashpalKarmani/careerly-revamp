@@ -105,8 +105,36 @@ export const authService = {
      */
     isAuthenticated() {
         return this.getCurrentUser() !== null;
+    },
+
+    /**
+     * Send a password reset email using Supabase Auth
+     */
+    async sendPasswordResetEmail(email) {
+        const client = this.getClient();
+        if (!client) {
+            throw new Error('Supabase client not initialized');
+        }
+        const redirectUrl = `${window.location.origin}/pages/forgot-password.html`;
+        return await client.auth.resetPasswordForEmail(email, {
+            redirectTo: redirectUrl
+        });
+    },
+
+    /**
+     * Update the user's password once in a recovery session
+     */
+    async updateUserPassword(newPassword) {
+        const client = this.getClient();
+        if (!client) {
+            throw new Error('Supabase client not initialized');
+        }
+        return await client.auth.updateUser({
+            password: newPassword
+        });
     }
 };
+
 
 // Expose globally for vanilla HTML onclick and DOM event bindings
 if (typeof window !== 'undefined') {
