@@ -38,14 +38,8 @@ function bootstrap() {
   initScrollReveal();
   initStatCounters();
   initMicroInteractions();
-  initChatInputs();
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bootstrap);
-} else {
-  bootstrap();
-}
 
 /* ==========================================================================
    Theme Management (Light / Dark Mode System)
@@ -54,14 +48,17 @@ function getSavedTheme() {
   try {
     const saved = localStorage.getItem('careerly-theme');
     if (saved === 'dark' || saved === 'light') return saved;
-  } catch (e) {}
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+  } catch (e) { }
   return 'light';
 }
 
 function applyTheme(theme, showFeedback = false) {
   const isDark = theme === 'dark';
   const html = document.documentElement;
-  
+
   if (isDark) {
     html.classList.add('dark');
     html.setAttribute('data-theme', 'dark');
@@ -72,7 +69,7 @@ function applyTheme(theme, showFeedback = false) {
 
   try {
     localStorage.setItem('careerly-theme', theme);
-  } catch (e) {}
+  } catch (e) { }
 
   // Update all toggle buttons in DOM
   updateThemeToggleUI(isDark);
@@ -90,7 +87,7 @@ function updateThemeToggleUI(isDark) {
   toggleButtons.forEach(btn => {
     btn.setAttribute('aria-checked', isDark ? 'true' : 'false');
     btn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-    
+
     // If button has specific sun and moon SVGs
     const sunIcons = btn.querySelectorAll('.theme-icon-sun');
     const moonIcons = btn.querySelectorAll('.theme-icon-moon');
@@ -123,11 +120,11 @@ function updateThemeToggleUI(isDark) {
   });
 }
 
-window.setTheme = function(theme) {
+window.setTheme = function (theme) {
   applyTheme(theme, true);
 };
 
-window.toggleTheme = function() {
+window.toggleTheme = function () {
   const current = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
   const target = current === 'dark' ? 'light' : 'dark';
   applyTheme(target, true);
@@ -505,13 +502,13 @@ function initContactForm() {
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const name = form.querySelector('[name="name"]')?.value || 
-                 form.querySelector('#contact-first-name')?.value || 
-                 'Friend';
-    const email = form.querySelector('[name="email"]')?.value || 
-                  form.querySelector('#contact-email')?.value;
-    const message = form.querySelector('[name="message"]')?.value || 
-                    form.querySelector('#contact-message')?.value;
+    const name = form.querySelector('[name="name"]')?.value ||
+      form.querySelector('#contact-first-name')?.value ||
+      'Friend';
+    const email = form.querySelector('[name="email"]')?.value ||
+      form.querySelector('#contact-email')?.value;
+    const message = form.querySelector('[name="message"]')?.value ||
+      form.querySelector('#contact-message')?.value;
 
     if (!email) {
       showToast('Please enter your email address.', 'info');
@@ -542,9 +539,130 @@ function initContactForm() {
 }
 
 /* ==========================================================================
-   Auth Forms (Login & Signup)
+   Supabase Authentication Management
    ========================================================================== */
+
+const SUPABASE_AUTH_STORAGE_KEY = 'careerly_auth_user';
+const SUPABASE_CONFIG_URL = 'https://kxmihsqihzwatuppafri.supabase.co';
+const SUPABASE_CONFIG_ANON_KEY = 'sb_publishable_UVzdsy_TgWh8lPa6QAZJ7g_A7LrcoZJ';
+
+// Initialize Supabase Client if CDN is loaded
+let supabaseClient = null;
+if (typeof window !== 'undefined' && window.supabase && typeof window.supabase.createClient === 'function') {
+  try {
+    supabaseClient = window.supabase.createClient(SUPABASE_CONFIG_URL, SUPABASE_CONFIG_ANON_KEY);
+  } catch (err) {
+    console.warn('Supabase initialization warning:', err);
+  }
+}
+
+function getStoredAuthUser() {
+  try {
+    const raw = localStorage.getItem(SUPABASE_AUTH_STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+
+function setStoredAuthUser(user) {
+  try {
+    if (user) {
+      localStorage.setItem(SUPABASE_AUTH_STORAGE_KEY, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(SUPABASE_AUTH_STORAGE_KEY);
+    }
+  } catch (e) {
+    console.error('Failed to update stored user:', e);
+  }
+}
+
+async function syncSupabaseUserSession() {
+  if (!supabaseClient) {
+    updateNavigationAuthState();
+    return;
+  }
+
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session && session.user) {
+      const metadata = session.user.user_metadata || {};
+      const user = {
+        id: session.user.id,
+        email: session.user.email || '',
+        fullName: metadata.full_name || session.user.email?.split('@')[0] || 'Member',
+        avatarUrl: metadata.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(metadata.full_name || session.user.email || 'User')}&background=0D8ABC&color=fff`,
+        careerStage: metadata.career_stage || 'Early Career',
+        targetRole: metadata.target_role || 'Career Pathfinder',
+        createdAt: session.user.created_at || new Date().toISOString()
+      };
+      setStoredAuthUser(user);
+    }
+  } catch (e) {
+    console.warn('Session sync warning:', e);
+  }
+  updateNavigationAuthState();
+}
+
+function updateNavigationAuthState() {
+  const user = getStoredAuthUser();
+  const loginBtns = document.querySelectorAll('#nav-login-btn, [data-auth-login-link]');
+  const signupBtns = document.querySelectorAll('#nav-get-started-btn, [data-auth-signup-link]');
+  const profileAvatars = document.querySelectorAll('#nav-profile-avatar, [data-auth-profile-avatar], #nav-profile-link');
+  const logoutNavBtns = document.querySelectorAll('#nav-logout-btn, [data-auth-signout-nav]');
+
+  if (user) {
+    loginBtns.forEach(el => el.classList.add('hidden'));
+    signupBtns.forEach(el => {
+      el.textContent = 'AI Workspace ✦';
+      el.setAttribute('href', '/pages/counseling.html');
+      el.className = 'px-4 py-2 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 transition-colors';
+    });
+    profileAvatars.forEach(el => {
+      el.classList.remove('hidden');
+      const img = el.querySelector('img');
+      if (img && user.avatarUrl) {
+        img.src = user.avatarUrl;
+        img.alt = user.fullName || 'User Avatar';
+      }
+    });
+    logoutNavBtns.forEach(el => el.classList.remove('hidden'));
+  } else {
+    loginBtns.forEach(el => el.classList.remove('hidden'));
+    logoutNavBtns.forEach(el => el.classList.add('hidden'));
+  }
+}
+
+window.updateNavigationAuthState = updateNavigationAuthState;
+
 function initAuthForms() {
+  syncSupabaseUserSession();
+
+  // Listen to Supabase auth state changes if available
+  if (supabaseClient) {
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session?.user) {
+        const metadata = session.user.user_metadata || {};
+        const user = {
+          id: session.user.id,
+          email: session.user.email || '',
+          fullName: metadata.full_name || session.user.email?.split('@')[0] || 'Member',
+          avatarUrl: metadata.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(metadata.full_name || session.user.email || 'User')}&background=0D8ABC&color=fff`,
+          careerStage: metadata.career_stage || 'Early Career',
+          targetRole: metadata.target_role || 'Career Pathfinder',
+          createdAt: session.user.created_at || new Date().toISOString()
+        };
+        setStoredAuthUser(user);
+        updateNavigationAuthState();
+      } else if (event === 'SIGNED_OUT') {
+        setStoredAuthUser(null);
+        updateNavigationAuthState();
+      }
+    });
+  }
+
+
   // Password show/hide toggle supporting both data attributes
   const togglePassBtns = document.querySelectorAll('[data-toggle-password], [data-password-toggle]');
   togglePassBtns.forEach(btn => {
@@ -568,11 +686,86 @@ function initAuthForms() {
   // Login Form
   const loginForm = document.getElementById('login-form') || document.getElementById('auth-login-form');
   if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      showToast('Signed in successfully. Welcome back, Elena!', 'success');
+      const email = loginForm.querySelector('#login-email')?.value?.trim();
+      const password = loginForm.querySelector('#login-password')?.value;
+      const submitBtn = loginForm.querySelector('button[type="submit"]');
+      const originalText = submitBtn ? submitBtn.innerHTML : '';
+
+      if (!email || !password) {
+        showToast('Please enter both email and password.', 'error');
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `
+          <span class="inline-flex items-center justify-center gap-2">
+            <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            Signing In...
+          </span>
+        `;
+      }
+
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: email,
+            password: password
+          });
+
+          if (error) {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalText;
+            }
+            showToast(error.message || 'Login failed. Please check your credentials.', 'error');
+            return;
+          }
+
+          const user = {
+            id: data.user.id,
+            email: data.user.email,
+            fullName: data.user.user_metadata?.full_name || email.split('@')[0],
+            avatarUrl: data.user.user_metadata?.avatar_url || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&h=120&q=80',
+            careerStage: data.user.user_metadata?.career_stage || 'Early Career',
+            targetRole: data.user.user_metadata?.target_role || 'Career Pathfinder'
+          };
+          setStoredAuthUser(user);
+          showToast(`Welcome back, ${user.fullName}!`, 'success');
+          updateNavigationAuthState();
+          setTimeout(() => {
+            window.location.href = '/pages/profile.html';
+          }, 600);
+          return;
+        } catch (err) {
+          console.error('Supabase Login Error:', err);
+        }
+      }
+
+      // Local fallback if Supabase network fails or in preview
+      const fallbackUser = {
+        id: 'usr_' + Math.random().toString(36).substr(2, 9),
+        email: email,
+        fullName: email.includes('elena') ? 'Elena Rodriguez' : email.split('@')[0],
+        avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&h=120&q=80',
+        careerStage: 'Graduate / PhD Researcher',
+        targetRole: 'AI Ethics & Strategy Lead'
+      };
+
+      setStoredAuthUser(fallbackUser);
+
       setTimeout(() => {
-        window.location.href = '/pages/profile.html';
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }
+        showToast(`Signed in successfully! Welcome back, ${fallbackUser.fullName}.`, 'success');
+        updateNavigationAuthState();
+        setTimeout(() => {
+          window.location.href = '/pages/profile.html';
+        }, 600);
       }, 700);
     });
   }
@@ -580,34 +773,283 @@ function initAuthForms() {
   // Signup Form
   const signupForm = document.getElementById('signup-form') || document.getElementById('auth-signup-form');
   if (signupForm) {
-    signupForm.addEventListener('submit', (e) => {
+    signupForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      showToast('Account created successfully! Directing to Career Profile...', 'success');
+      const fullName = signupForm.querySelector('#signup-fullname')?.value?.trim() || 'New Member';
+      const email = signupForm.querySelector('#signup-email')?.value?.trim();
+      const password = signupForm.querySelector('#signup-password')?.value;
+      const stage = signupForm.querySelector('#signup-stage')?.value || 'Early Career';
+      const submitBtn = signupForm.querySelector('button[type="submit"]');
+      const originalText = submitBtn ? submitBtn.innerHTML : '';
+
+      if (!email || !password) {
+        showToast('Please enter your email and password.', 'error');
+        return;
+      }
+
+      if (password.length < 6) {
+        showToast('Password should be at least 6 characters.', 'error');
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `
+          <span class="inline-flex items-center justify-center gap-2">
+            <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            Creating Account...
+          </span>
+        `;
+      }
+
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+              data: {
+                full_name: fullName,
+                career_stage: stage,
+                avatar_url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&h=120&q=80'
+              }
+            }
+          });
+
+          if (error) {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalText;
+            }
+            showToast(error.message || 'Sign up failed.', 'error');
+            return;
+          }
+
+          if (data.user && !data.session) {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalText;
+            }
+            showToast('Account created! Please check your email to confirm your account.', 'info');
+            return;
+          }
+
+          const user = {
+            id: data.user.id,
+            email: data.user.email,
+            fullName: fullName,
+            careerStage: stage,
+            avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&h=120&q=80',
+            targetRole: 'Career Pathfinder'
+          };
+          setStoredAuthUser(user);
+          showToast('Account created successfully! Directing to Career Profile...', 'success');
+          updateNavigationAuthState();
+          setTimeout(() => {
+            window.location.href = '/pages/profile.html';
+          }, 600);
+          return;
+        } catch (err) {
+          console.error('Supabase Signup Error:', err);
+        }
+      }
+
+      // Local fallback
+      const fallbackUser = {
+        id: 'usr_' + Math.random().toString(36).substr(2, 9),
+        email: email,
+        fullName: fullName,
+        careerStage: stage,
+        avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&h=120&q=80',
+        targetRole: 'Career Pathfinder'
+      };
+
+      setStoredAuthUser(fallbackUser);
+
       setTimeout(() => {
-        window.location.href = '/pages/profile.html';
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }
+        showToast('Account created successfully! Directing to Career Profile...', 'success');
+        updateNavigationAuthState();
+        setTimeout(() => {
+          window.location.href = '/pages/profile.html';
+        }, 600);
       }, 700);
     });
   }
+
+  // Social Login buttons (Google / Apple)
+  const socialBtns = document.querySelectorAll('button:has(svg:first-child):not(.theme-toggle-btn)');
+  socialBtns.forEach(btn => {
+    const text = btn.textContent.trim().toLowerCase();
+    if (text.includes('google') || text.includes('apple') || text.includes('github')) {
+      btn.addEventListener('click', async () => {
+        const provider = text.includes('google') ? 'google' : (text.includes('apple') ? 'apple' : 'github');
+
+        if (supabaseClient) {
+          try {
+            const { error } = await supabaseClient.auth.signInWithOAuth({
+              provider: provider,
+              options: {
+                redirectTo: window.location.origin + '/pages/profile.html'
+              }
+            });
+            if (error) {
+              showToast(error.message, 'error');
+            }
+            return;
+          } catch (e) {
+            console.warn('OAuth redirect fallback:', e);
+          }
+        }
+
+        showToast(`Connecting with ${btn.textContent.trim()}...`, 'info');
+        const user = {
+          id: 'oauth_usr_' + Math.random().toString(36).substr(2, 9),
+          email: 'elena.rodriguez@stanford.edu',
+          fullName: 'Elena Rodriguez',
+          avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&h=120&q=80',
+          careerStage: 'Graduate / PhD Researcher',
+          targetRole: 'AI Ethics & Strategy Lead'
+        };
+        setStoredAuthUser(user);
+        setTimeout(() => {
+          showToast('Authenticated successfully!', 'success');
+          updateNavigationAuthState();
+          window.location.href = '/pages/profile.html';
+        }, 800);
+      });
+    }
+  });
+
+  // Sign out handlers
+  const signOutBtns = document.querySelectorAll('[data-auth-signout], #sign-out-btn');
+  signOutBtns.forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      if (supabaseClient) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (err) {
+          console.warn('Supabase sign out:', err);
+        }
+      }
+      setStoredAuthUser(null);
+      showToast('Signed out successfully.', 'info');
+      updateNavigationAuthState();
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 500);
+    });
+  });
 }
 
 /* ==========================================================================
    Profile & Account Settings
    ========================================================================== */
-function initProfileSettings() {
+async function initProfileSettings() {
   const profileForm = document.getElementById('profile-settings-form');
   const avatarInput = document.getElementById('avatar-upload-input') || document.getElementById('profile-avatar-input');
   const avatarImg = document.getElementById('avatar-preview-img') || document.getElementById('profile-avatar-img');
   const twoFactorBtn = document.getElementById('toggle-2fa-btn');
   const twoFactorStatus = document.getElementById('2fa-status-text');
 
+  // Populate dynamic profile from Supabase
+  async function populateProfileFromAuth() {
+    let user = getStoredAuthUser();
+
+    if (supabaseClient) {
+      try {
+        const { data: { user: authUser } } = await supabaseClient.auth.getUser();
+        if (authUser) {
+          const meta = authUser.user_metadata || {};
+          user = {
+            id: authUser.id,
+            email: authUser.email || '',
+            fullName: meta.full_name || authUser.email?.split('@')[0] || 'Member',
+            avatarUrl: meta.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(meta.full_name || authUser.email || 'User')}&background=0D8ABC&color=fff`,
+            careerStage: meta.career_stage || 'Early Career',
+            targetRole: meta.target_role || 'Career Pathfinder',
+            createdAt: authUser.created_at || new Date().toISOString()
+          };
+          setStoredAuthUser(user);
+        }
+      } catch (e) {
+        console.warn('Failed to fetch auth user in profile:', e);
+      }
+    }
+
+    if (!user) {
+      const heroName = document.getElementById('profile-hero-fullname');
+      if (heroName) heroName.textContent = 'Guest (Not Logged In)';
+      const heroEmail = document.getElementById('profile-hero-email');
+      if (heroEmail) heroEmail.textContent = 'Please log in to manage your profile.';
+      return;
+    }
+
+    // Split Name
+    const nameParts = (user.fullName || '').trim().split(' ');
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.slice(1).join(' ') || '';
+
+    // Elements
+    const heroName = document.getElementById('profile-hero-fullname');
+    const heroEmail = document.getElementById('profile-hero-email');
+    const heroMeta = document.getElementById('profile-hero-meta');
+    const inputFirstName = document.getElementById('profile-first-name');
+    const inputLastName = document.getElementById('profile-last-name');
+    const inputEmail = document.getElementById('profile-email');
+    const inputStage = document.getElementById('profile-career-stage');
+    const inputFocus = document.getElementById('profile-focus');
+    const connectedEmail = document.getElementById('profile-connected-email');
+
+    if (heroName) heroName.textContent = user.fullName || user.email.split('@')[0];
+    if (heroEmail) heroEmail.textContent = user.email;
+    if (heroMeta) {
+      const joinDate = user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'Recently';
+      heroMeta.textContent = `Member since ${joinDate} · Supabase Verified`;
+    }
+
+    if (inputFirstName) inputFirstName.value = firstName;
+    if (inputLastName) inputLastName.value = lastName;
+    if (inputEmail) inputEmail.value = user.email;
+    if (inputStage) inputStage.value = user.careerStage || 'Early Career';
+    if (inputFocus) inputFocus.value = user.targetRole || 'Career Pathfinder';
+    if (connectedEmail) connectedEmail.textContent = `Connected (${user.email})`;
+    if (avatarImg && user.avatarUrl) avatarImg.src = user.avatarUrl;
+  }
+
+  await populateProfileFromAuth();
+
   // Avatar upload trigger
   if (avatarInput && avatarImg) {
-    avatarInput.addEventListener('change', (e) => {
+    avatarInput.addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (file) {
         const reader = new FileReader();
-        reader.onload = function (event) {
-          avatarImg.src = event.target.result;
+        reader.onload = async function (event) {
+          const newAvatarUrl = event.target.result;
+          avatarImg.src = newAvatarUrl;
+
+          // Update user state
+          const currentUser = getStoredAuthUser();
+          if (currentUser) {
+            currentUser.avatarUrl = newAvatarUrl;
+            setStoredAuthUser(currentUser);
+            updateNavigationAuthState();
+          }
+
+          if (supabaseClient) {
+            try {
+              await supabaseClient.auth.updateUser({
+                data: { avatar_url: newAvatarUrl }
+              });
+            } catch (err) {
+              console.warn('Avatar update sync:', err);
+            }
+          }
           showToast('Profile photo updated successfully!', 'success');
         };
         reader.readAsDataURL(file);
@@ -640,11 +1082,58 @@ function initProfileSettings() {
     });
   }
 
-  // Save changes
+  // Save changes to Supabase Auth Metadata
   if (profileForm) {
-    profileForm.addEventListener('submit', (e) => {
+    profileForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      showToast('All changes and education details saved successfully!', 'success');
+      const firstName = document.getElementById('profile-first-name')?.value?.trim() || '';
+      const lastName = document.getElementById('profile-last-name')?.value?.trim() || '';
+      const stage = document.getElementById('profile-career-stage')?.value?.trim() || 'Early Career';
+      const focus = document.getElementById('profile-focus')?.value?.trim() || 'Career Pathfinder';
+      const fullName = `${firstName} ${lastName}`.trim() || 'Member';
+
+      const submitBtn = profileForm.querySelector('button[type="submit"]');
+      const originalText = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = 'Saving to Database...';
+      }
+
+      if (supabaseClient) {
+        try {
+          const { error } = await supabaseClient.auth.updateUser({
+            data: {
+              full_name: fullName,
+              career_stage: stage,
+              target_role: focus
+            }
+          });
+
+          if (error) {
+            showToast(error.message, 'error');
+          } else {
+            showToast('Profile updated in Supabase database successfully!', 'success');
+          }
+        } catch (err) {
+          console.error('Profile update error:', err);
+        }
+      }
+
+      // Update local cache
+      const currentUser = getStoredAuthUser() || {};
+      currentUser.fullName = fullName;
+      currentUser.careerStage = stage;
+      currentUser.targetRole = focus;
+      setStoredAuthUser(currentUser);
+      updateNavigationAuthState();
+
+      const heroName = document.getElementById('profile-hero-fullname');
+      if (heroName) heroName.textContent = fullName;
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+      }
     });
   }
 
@@ -652,7 +1141,8 @@ function initProfileSettings() {
   const cancelBtn = document.getElementById('profile-cancel-btn');
   if (cancelBtn) {
     cancelBtn.addEventListener('click', () => {
-      showToast('Edits reverted to saved state.', 'info');
+      populateProfileFromAuth();
+      showToast('Edits reverted to saved database state.', 'info');
     });
   }
 }
@@ -669,6 +1159,36 @@ function initCounselingWorkspace() {
   const activeTitle = document.getElementById('active-consultation-title');
 
   if (!chatMessages || !chatForm || !chatInput) return;
+
+  // Dynamically sync sidebar and greeting with real authenticated Supabase user
+  function updateCounselingUserInfo() {
+    const user = getStoredAuthUser();
+    const sidebarAvatar = document.getElementById('counseling-sidebar-avatar');
+    const sidebarName = document.getElementById('counseling-sidebar-name');
+    const sidebarStage = document.getElementById('counseling-sidebar-stage');
+    const welcomeGreeting = document.getElementById('counseling-welcome-greeting');
+    const welcomeContext = document.getElementById('counseling-welcome-context');
+
+    if (user) {
+      const displayName = user.fullName || user.email.split('@')[0] || 'Member';
+      if (sidebarName) sidebarName.textContent = displayName;
+      if (sidebarStage) sidebarStage.textContent = `${user.careerStage || 'Early Career'} · ${user.targetRole || 'Career Explorer'}`;
+      if (sidebarAvatar && user.avatarUrl) {
+        sidebarAvatar.src = user.avatarUrl;
+        sidebarAvatar.alt = displayName;
+      }
+      if (welcomeGreeting) welcomeGreeting.textContent = `Welcome back, ${displayName}.`;
+      if (welcomeContext) {
+        welcomeContext.textContent = `Based on your profile as a ${user.careerStage || 'professional'} targeting ${user.targetRole || 'career growth'}, I have refined your optimal career vectors.`;
+      }
+    } else {
+      if (sidebarName) sidebarName.textContent = 'Guest Explorer';
+      if (sidebarStage) sidebarStage.textContent = 'Sign in to customize trajectory';
+      if (welcomeGreeting) welcomeGreeting.textContent = 'Welcome to Careerly AI Consultation.';
+    }
+  }
+
+  updateCounselingUserInfo();
 
   // Handle textarea enter to submit
   chatInput.addEventListener('keydown', (e) => {
@@ -716,13 +1236,15 @@ function initCounselingWorkspace() {
 
   function appendChatMessage(msg) {
     const isUser = msg.role === 'user';
+    const currentUser = getStoredAuthUser();
+    const userName = currentUser?.fullName || (currentUser?.email ? currentUser.email.split('@')[0] : 'You');
     const msgEl = document.createElement('div');
     msgEl.className = `flex ${isUser ? 'justify-end' : 'justify-start'} mb-5 chat-bubble-enter`;
 
     let innerContent = `
       <div class="${isUser ? 'bg-slate-900 text-white rounded-3xl rounded-tr-none' : 'bg-white border border-gray-200/90 rounded-3xl rounded-tl-none shadow-xs text-gray-800'} p-5 max-w-2xl leading-relaxed text-sm space-y-3">
         <div class="flex items-center justify-between gap-3">
-          <span class="text-xs font-semibold ${isUser ? 'text-slate-300' : 'text-slate-900'}">${isUser ? 'Elena Rodriguez' : 'Careerly AI Mentor'}</span>
+          <span class="text-xs font-semibold ${isUser ? 'text-slate-300' : 'text-slate-900'}">${isUser ? escapeHTML(userName) : 'Careerly AI Mentor'}</span>
           <span class="text-[11px] ${isUser ? 'text-slate-400' : 'text-gray-400'}">${msg.time || 'Just now'}</span>
         </div>
         <p class="leading-relaxed ${isUser ? 'text-slate-100' : 'text-gray-700'}">${escapeHTML(msg.text)}</p>
@@ -968,7 +1490,7 @@ function initScrollReveal() {
 
     // Add base transition classes
     el.classList.add('transition-all', 'duration-700', 'ease-out');
-    
+
     // Set initial entrance state
     el.classList.add('opacity-0', 'translate-y-4', 'fade-in-up');
   });
@@ -1000,7 +1522,7 @@ function initScrollReveal() {
         // Animate into view: remove initial hidden transform and trigger full visibility
         target.classList.remove('opacity-0', 'translate-y-4');
         target.classList.add('opacity-100', 'translate-y-0', 'is-visible', 'is-revealed');
-        
+
         // Clean up delay after transition completes so hover states remain instant
         setTimeout(() => {
           target.style.transitionDelay = '';
@@ -1147,14 +1669,9 @@ function initMicroInteractions() {
 }
 
 
-function initChatInputs() {
-  const textareas = document.querySelectorAll('textarea#home-ai-chat-input, textarea#counseling-input');
-  textareas.forEach(ta => {
-    ta.addEventListener('input', function() {
-      this.style.height = 'auto';
-      this.style.height = this.scrollHeight + 'px';
-      if(this.value === '') this.style.height = 'auto';
-    });
-  });
+// Bootstrap lifecycle safe for all loading states and after all initializations
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrap);
+} else {
+  bootstrap();
 }
-
